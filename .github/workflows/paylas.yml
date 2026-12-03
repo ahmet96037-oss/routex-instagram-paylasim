@@ -1,0 +1,36 @@
+name: Instagram paylaşımı
+
+on:
+  schedule:
+    - cron: "0 7 * * *"   # 10:00 Türkiye saati
+    - cron: "0 16 * * *"  # 19:00 Türkiye saati
+  workflow_dispatch:
+    inputs:
+      kuru:
+        description: "Sadece dene, paylaşma (1 = evet)"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  paylas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sıradaki postu paylaş
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          KURU: ${{ github.event.inputs.kuru || '0' }}
+        run: python3 paylas.py
+      - name: Kuyruğu güncelle
+        run: |
+          git config user.name "routex-bot"
+          git config user.email "routex-bot@users.noreply.github.com"
+          git add kuyruk.json
+          git diff --cached --quiet || (git commit -m "Paylaşıldı: $(date -u +%F' '%H:%M)" && git push)

@@ -1,0 +1,82 @@
+"""RouteX Instagram otomatik paylaşım.
+
+Her çalıştırmada kuyruk.json içindeki ilk paylaşılmamış postu Instagram'a gönderir
+ve sonucu kuyruk.json'a yazar. GitHub Actions günde iki kez çalıştırır.
+
+Gerekli ortam değişkenleri (GitHub Secrets):
+  IG_USER_ID  Instagram işletme hesabının kimliği
+  IG_TOKEN    Facebook Sayfası erişim anahtarı (instagram_content_publish izinli)
+İsteğe bağlı:
+  GORSEL_KOK  Görsellerin herkese açık adres kökü (varsayılan: bu reponun raw adresi)
+  KURU        "1" ise hiçbir şey paylaşmaz, sadece ne paylaşılacağını yazar
+"""
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+
+API = "https://graph.facebook.com/v21.0"
+KUYRUK = "kuyruk.json"
+
+
+def istek(yol, veri=None, yontem="GET"):
+    url = f"{API}/{yol}"
+    if yontem == "GET" and veri:
+        url += "?" + urllib.parse.urlencode(veri)
+        veri = None
+    govde = urllib.parse.urlencode(veri).encode() if veri else None
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=govde, method=yontem), timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        hata = e.read().decode(errors="replace")
+        raise SystemExit(f"Instagram hatası ({e.code}): {hata}")
+
+
+def main():
+    kuyruk = json.load(open(KUYRUK, encoding="utf8"))
+    sira = next((k for k in kuyruk if not k.get("paylasildi")), None)
+    if not sira:
+        print("Kuyrukta paylaşılacak post kalmadı.")
+        return
+
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    dal = os.environ.get("GITHUB_REF_NAME", "main")
+    kok = os.environ.get("GORSEL_KOK") or f"https://raw.githubusercontent.com/{repo}/{dal}"
+    gorsel_url = f"{kok}/{urllib.parse.quote(sira['gorsel'])}"
+    print(f"Sıradaki: {sira['sira']}. post ({sira['id']}) → {gorsel_url}")
+
+    if os.environ.get("KURU") == "1":
+        print("KURU mod: paylaşılmadı.\n---\n" + sira["aciklama"])
+        return
+
+    ig, token = os.environ.get("IG_USER_ID"), os.environ.get("IG_TOKEN")
+    if not ig or not token:
+        print("IG_USER_ID / IG_TOKEN henüz ayarlanmadı; paylaşım atlandı.")
+        return
+    kap = istek(f"{ig}/media", {"image_url": gorsel_url, "caption": sira["aciklama"], "access_token": token}, "POST")
+    kap_id = kap["id"]
+
+    for _ in range(30):  # Instagram görseli işleyene kadar bekle (en fazla ~5 dk)
+        durum = istek(kap_id, {"fields": "status_code", "access_token": token}).get("status_code")
+        if durum == "FINISHED":
+            break
+        if durum in ("ERROR", "EXPIRED"):
+            raise SystemExit(f"Görsel işlenemedi: {durum}")
+        time.sleep(10)
+    else:
+        raise SystemExit("Görsel zamanında işlenmedi.")
+
+    yayin = istek(f"{ig}/media_publish", {"creation_id": kap_id, "access_token": token}, "POST")
+    sira["paylasildi"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    sira["medya_id"] = yayin.get("id")
+    json.dump(kuyruk, open(KUYRUK, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    kalan = sum(1 for k in kuyruk if not k.get("paylasildi"))
+    print(f"Paylaşıldı: {sira['id']} (medya {sira['medya_id']}). Kalan: {kalan}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
