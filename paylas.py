@@ -39,7 +39,8 @@ def istek(yol, veri=None, yontem="GET"):
 
 def main():
     kuyruk = json.load(open(KUYRUK, encoding="utf8"))
-    sira = next((k for k in kuyruk if not k.get("paylasildi")), None)
+    hedef = os.environ.get("HEDEF")  # deneme için belirli bir post
+    sira = next((k for k in kuyruk if (k["id"] == hedef if hedef else not k.get("paylasildi"))), None)
     if not sira:
         print("Kuyrukta paylaşılacak post kalmadı.")
         return
@@ -50,7 +51,7 @@ def main():
     gorsel_url = f"{kok}/{urllib.parse.quote(sira['gorsel'])}"
     print(f"Sıradaki: {sira['sira']}. post ({sira['id']}) → {gorsel_url}")
 
-    if os.environ.get("KURU") == "1":
+    if os.environ.get("KURU") == "1":  # 2 = Instagram'da hazırla, yayınlama
         print("KURU mod: paylaşılmadı.\n---\n" + sira.get("aciklama", "(hikaye)") + "\n" + str(sira.get("gorseller", "")))
         return
 
@@ -82,6 +83,9 @@ def main():
     else:
         kap_id = istek(f"{ig}/media", {"image_url": gorsel_url, "caption": sira["aciklama"], "access_token": token}, "POST")["id"]
     bekle(kap_id)
+    if os.environ.get("KURU") == "2":
+        print(f"DENEME: {sira['id']} Instagram'da hazırlandı ama yayınlanmadı ({kap_id}).")
+        return
 
     yayin = istek(f"{ig}/media_publish", {"creation_id": kap_id, "access_token": token}, "POST")
     sira["paylasildi"] = datetime.now(timezone.utc).isoformat(timespec="seconds")

@@ -8,8 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       kuru:
-        description: "Sadece dene, paylaşma (1 = evet)"
+        description: "0 = paylaş, 1 = sadece yaz, 2 = Instagram'da hazırla ama yayınlama"
         default: "0"
+      hedef:
+        description: "Deneme için post kimliği (boş = sıradaki)"
+        default: ""
       tur:
         description: "post ya da hikaye"
         default: "post"
@@ -31,6 +34,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           KURU: ${{ github.event.inputs.kuru || '0' }}
+          HEDEF: ${{ github.event.inputs.hedef }}
           TUR: ${{ github.event.schedule == '0 10 * * *' && 'hikaye' || github.event.inputs.tur || 'post' }}
         run: python3 paylas.py
       - name: Kuyruğu güncelle
