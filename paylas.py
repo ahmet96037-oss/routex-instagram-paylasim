@@ -48,7 +48,7 @@ def main():
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     dal = os.environ.get("GITHUB_REF_NAME", "main")
     kok = os.environ.get("GORSEL_KOK") or f"https://raw.githubusercontent.com/{repo}/{dal}"
-    gorsel_url = f"{kok}/{urllib.parse.quote(sira['gorsel'])}"
+    gorsel_url = f"{kok}/{urllib.parse.quote(sira.get('gorsel') or sira.get('video', ''))}"
     print(f"Sıradaki: {sira['sira']}. post ({sira['id']}) → {gorsel_url}")
 
     if os.environ.get("KURU") == "1":  # 2 = Instagram'da hazırla, yayınlama
@@ -59,8 +59,8 @@ def main():
     if not ig or not token:
         print("IG_USER_ID / IG_TOKEN henüz ayarlanmadı; paylaşım atlandı.")
         return
-    def bekle(kid):
-        for _ in range(30):  # Instagram medyayı işleyene kadar bekle (en fazla ~5 dk)
+    def bekle(kid, tur=30):
+        for _ in range(tur):  # Instagram medyayı işleyene kadar bekle (görsel ~5 dk, video ~15 dk)
             durum = istek(kid, {"fields": "status_code", "access_token": token}).get("status_code")
             if durum == "FINISHED":
                 return
@@ -72,6 +72,15 @@ def main():
     url = lambda g: f"{kok}/{urllib.parse.quote(g)}"
     if os.environ.get("TUR") == "hikaye":
         kap_id = istek(f"{ig}/media", {"image_url": gorsel_url, "media_type": "STORIES", "access_token": token}, "POST")["id"]
+    elif sira.get("video"):  # Reels: video + isteğe bağlı kapak; akışta da görünür
+        veri = {"media_type": "REELS", "video_url": url(sira["video"]), "caption": sira["aciklama"], "share_to_feed": "true", "access_token": token}
+        if sira.get("kapak"):
+            veri["cover_url"] = url(sira["kapak"])
+        kap_id = istek(f"{ig}/media", veri, "POST")["id"]
+        bekle(kap_id, 90)
+        if os.environ.get("KURU") == "2":
+            print(f"DENEME: {sira['id']} (Reels) Instagram'da hazırlandı ama yayınlanmadı ({kap_id}).")
+            return
     elif sira.get("gorseller"):  # carousel: 2-10 kare
         cocuklar = []
         for g in sira["gorseller"]:
@@ -82,7 +91,8 @@ def main():
                                          "caption": sira["aciklama"], "access_token": token}, "POST")["id"]
     else:
         kap_id = istek(f"{ig}/media", {"image_url": gorsel_url, "caption": sira["aciklama"], "access_token": token}, "POST")["id"]
-    bekle(kap_id)
+    if not sira.get("video"):
+        bekle(kap_id)
     if os.environ.get("KURU") == "2":
         print(f"DENEME: {sira['id']} Instagram'da hazırlandı ama yayınlanmadı ({kap_id}).")
         return
