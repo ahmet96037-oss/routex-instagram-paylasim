@@ -8,7 +8,7 @@ Gerekli ortam değişkenleri (GitHub Secrets):
   IG_TOKEN    Facebook Sayfası erişim anahtarı (instagram_content_publish izinli)
 İsteğe bağlı:
   GORSEL_KOK  Görsellerin herkese açık adres kökü (varsayılan: bu reponun raw adresi)
-  TUR         "hikaye" ise hikaye.json sırasından hikaye paylaşır
+  TUR         "hikaye" ise hikaye.json, "reels" ise reels.json sırasından paylaşır
   KURU        "1" ise hiçbir şey paylaşmaz, sadece ne paylaşılacağını yazar
 """
 import json
@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 API = "https://graph.facebook.com/v21.0"
-KUYRUK = "hikaye.json" if os.environ.get("TUR") == "hikaye" else "kuyruk.json"
+KUYRUK = {"hikaye": "hikaye.json", "reels": "reels.json"}.get(os.environ.get("TUR"), "kuyruk.json")
 
 
 def istek(yol, veri=None, yontem="GET"):
