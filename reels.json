@@ -10,6 +10,14 @@
  },
  {
   "sira": 2,
+  "id": "Y-03",
+  "video": "videolar/Y-03.mp4",
+  "kapak": "videolar/Y-03-kapak.jpg",
+  "aciklama": "Çin'de 1 dolar olan ürün rafa kaça çıkar? Örnek hesap:\nFabrika 1,00 → navlun+sigorta 1,15 → vergiler +0,35 → KDV +0,30 → liman/müşavir/depo +0,10 = maliyet 1,90 $. Kargo, komisyon ve kârla rafta yaklaşık 4 $.\n(Rakamlar örnektir; oranlar ürünün tarife koduna göre değişir.)\n\nAsıl pahalı olan ürün değil, yol. Biz siparişten önce kapıya teslim birim maliyetinizi çıkarıyoruz.\n\nÜrününüzün hesabını görmek için DM: \"MALİYET\"\nroutexglobal.com\n#ithalat #maliyet #eticaret #çindenithalat #kobi #routexglobal",
+  "paylasildi": null
+ },
+ {
+  "sira": 3,
   "id": "V-05",
   "video": "videolar/V-05.mp4",
   "kapak": "videolar/V-05-kapak.jpg",
@@ -17,7 +25,7 @@
   "paylasildi": null
  },
  {
-  "sira": 3,
+  "sira": 4,
   "id": "V-10",
   "video": "videolar/V-10.mp4",
   "kapak": "videolar/V-10-kapak.jpg",
@@ -25,7 +33,7 @@
   "paylasildi": null
  },
  {
-  "sira": 4,
+  "sira": 5,
   "id": "V-03",
   "video": "videolar/V-03.mp4",
   "kapak": "videolar/V-03-kapak.jpg",
@@ -33,7 +41,7 @@
   "paylasildi": null
  },
  {
-  "sira": 5,
+  "sira": 6,
   "id": "V-06",
   "video": "videolar/V-06.mp4",
   "kapak": "videolar/V-06-kapak.jpg",
@@ -41,7 +49,7 @@
   "paylasildi": null
  },
  {
-  "sira": 6,
+  "sira": 7,
   "id": "V-07",
   "video": "videolar/V-07.mp4",
   "kapak": "videolar/V-07-kapak.jpg",
@@ -49,7 +57,7 @@
   "paylasildi": null
  },
  {
-  "sira": 7,
+  "sira": 8,
   "id": "V-08",
   "video": "videolar/V-08.mp4",
   "kapak": "videolar/V-08-kapak.jpg",
@@ -57,7 +65,7 @@
   "paylasildi": null
  },
  {
-  "sira": 8,
+  "sira": 9,
   "id": "V-04",
   "video": "videolar/V-04.mp4",
   "kapak": "videolar/V-04-kapak.jpg",
@@ -65,7 +73,7 @@
   "paylasildi": null
  },
  {
-  "sira": 9,
+  "sira": 10,
   "id": "V-02",
   "video": "videolar/V-02.mp4",
   "kapak": "videolar/V-02-kapak.jpg",
@@ -73,11 +81,20 @@
   "paylasildi": null
  },
  {
-  "sira": 10,
+  "sira": 11,
   "id": "V-09",
   "video": "videolar/V-09.mp4",
   "kapak": "videolar/V-09-kapak.jpg",
   "aciklama": "1.000 ürünlük siparişinin kaderi 80 ürüne bakılarak belirlenir.\n\nUluslararası standart (ISO 2859-1, AQL 2,5): 1.000 adetlik partiden 80 ürün; 6 büyük kusurda ret, 5'te geçer. 500 adette 50 ürün, 4. kusurda ret. Kritik kusurda tolerans sıfır.\n\nAsıl soru: o 80 ürünü kim seçiyor? Fabrika seçerse en iyilerini gösterir. Biz Çin'deki ekibimizle kolileri rastgele açıyor, her kusuru fotoğraflıyoruz; sen onaylamadan mal yüklenmiyor.\n\nBunu bilmeyen bir ithalatçı arkadaşına gönder.\n\n#aql #kalitekontrol #ithalat #denetim #çindenithalat #routexglobal",
   "paylasildi": null
+ },
+ {
+  "sira": 12,
+  "id": "V-01b",
+  "video": "videolar/V-01.mp4",
+  "kapak": "videolar/V-01-kapak.jpg",
+  "aciklama": "Ürün geldi, kapıda 4.000 TL vergi istendi. Satıcı hiç bahsetmemişti.\n\nGümrük malın fiyatına değil; mal + navlun + sigorta toplamına bakar. Üstüne gümrük vergisi, Çin malında ilave gümrük vergisi ve %20 KDV gelir. Örnek hesapta 1.000 $'lık mal kapıya ~561 $ vergiyle gelir. (Oranlar ürünün tarife koduna göre değişir; videodaki rakamlar örnektir.)\n\nBiz siparişten önce tarife kodunu çıkarıp kapıya kadar maliyeti hesaplıyoruz; Türkiye'deki gümrük ekibimiz beyannameyi baştan doğru hazırlıyor. Hepsini panelden izliyorsun.\n\nÜrününün kapıya kadar maliyetini öğrenmek için DM: \"HESAP\"\n\nroutexglobal.com\n\n#ithalat #çindenithalat #gümrük #gümrükvergisi #eticaret #kobi #dışticaret #routexglobal",
+  "paylasildi": null,
+  "medya_id": "18115789331247115"
  }
 ]
