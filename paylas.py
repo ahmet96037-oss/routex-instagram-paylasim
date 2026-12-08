@@ -107,7 +107,9 @@ def tek():
 
 # Saatli paylaşım: GitHub zamanlayıcısı saatlerce gecikebildiği için iş her 15 dk çalışır;
 # saati gelmiş ve o gün henüz yapılmamış dilimi paylaşır. Saatinden PENCERE dk fazla geçmiş dilim o gün atlanır.
-DILIMLER = [("post", 10, 0), ("hikaye", 13, 0), ("reels", 13, 30), ("post", 19, 0)]
+# (tür, saat, dakika, kaç günde bir). Reels iki günde bir: 8 Aralık 2026 ve ondan çift gün sonra.
+DILIMLER = [("hikaye", 13, 0, 1), ("reels", 13, 30, 2), ("post", 19, 0, 1)]
+BASLANGIC = "2026-12-08"
 PENCERE = 180
 DURUM = "durum.json"
 
@@ -117,7 +119,9 @@ def otomatik():
     from datetime import timedelta
     simdi = datetime.now(timezone.utc) + timedelta(hours=3)  # Türkiye saati
     durum = json.load(open(DURUM, encoding="utf8")) if os.path.exists(DURUM) else {}
-    for tur, s, d in DILIMLER:
+    for tur, s, d, aralik in DILIMLER:
+        if (simdi.date() - datetime.strptime(BASLANGIC, "%Y-%m-%d").date()).days % aralik:
+            continue
         anahtar = f"{simdi:%Y-%m-%d} {s:02d}:{d:02d} {tur}"
         fark = (simdi - simdi.replace(hour=s, minute=d, second=0, microsecond=0)).total_seconds() / 60
         if fark < 0 or fark > PENCERE or durum.get(anahtar):

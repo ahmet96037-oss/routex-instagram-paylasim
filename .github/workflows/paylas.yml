@@ -2,7 +2,7 @@ name: Instagram paylaşımı
 
 on:
   schedule:
-    # Her 15 dk: paylas.py saati gelmiş dilimi paylaşır (post 10:00 ve 19:00, hikaye 13:00, Reels 13:30)
+    # Her 15 dk: paylas.py saati gelmiş dilimi paylaşır (post 19:00, hikaye 13:00, Reels 2 günde bir 13:30)
     - cron: "4,19,34,49 * * * *"
   workflow_dispatch:
     inputs:
