@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # sıradaki çalışma en güncel durum.json'u görsün, çift paylaşım olmasın
       - name: Sıradaki postu paylaş
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
