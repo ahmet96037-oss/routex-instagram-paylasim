@@ -37,7 +37,7 @@ def istek(yol, veri=None, yontem="GET"):
         raise SystemExit(f"Instagram hatası ({e.code}): {hata}")
 
 
-def main():
+def tek():
     kuyruk = json.load(open(KUYRUK, encoding="utf8"))
     hedef = os.environ.get("HEDEF")  # deneme için belirli bir post
     sira = next((k for k in kuyruk if (k["id"] == hedef if hedef else not k.get("paylasildi"))), None)
@@ -103,6 +103,37 @@ def main():
     json.dump(kuyruk, open(KUYRUK, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     kalan = sum(1 for k in kuyruk if not k.get("paylasildi"))
     print(f"Paylaşıldı: {sira['id']} (medya {sira['medya_id']}). Kalan: {kalan}")
+
+
+# Saatli paylaşım: GitHub zamanlayıcısı saatlerce gecikebildiği için iş her 15 dk çalışır;
+# saati gelmiş ve o gün henüz yapılmamış dilimi paylaşır. Saatinden PENCERE dk fazla geçmiş dilim o gün atlanır.
+DILIMLER = [("post", 10, 0), ("hikaye", 13, 0), ("reels", 13, 30), ("post", 19, 0)]
+PENCERE = 180
+DURUM = "durum.json"
+
+
+def otomatik():
+    global KUYRUK
+    from datetime import timedelta
+    simdi = datetime.now(timezone.utc) + timedelta(hours=3)  # Türkiye saati
+    durum = json.load(open(DURUM, encoding="utf8")) if os.path.exists(DURUM) else {}
+    for tur, s, d in DILIMLER:
+        anahtar = f"{simdi:%Y-%m-%d} {s:02d}:{d:02d} {tur}"
+        fark = (simdi - simdi.replace(hour=s, minute=d, second=0, microsecond=0)).total_seconds() / 60
+        if fark < 0 or fark > PENCERE or durum.get(anahtar):
+            continue
+        print(f"Dilim: {anahtar} ({int(fark)} dk sonra)")
+        os.environ["TUR"] = tur
+        KUYRUK = {"hikaye": "hikaye.json", "reels": "reels.json"}.get(tur, "kuyruk.json")
+        durum[anahtar] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        json.dump(durum, open(DURUM, "w", encoding="utf8"), ensure_ascii=False, indent=1)  # hata olsa da tekrar denemesin
+        tek()
+
+
+def main():
+    if os.environ.get("TUR") == "otomatik":
+        return otomatik()
+    return tek()
 
 
 if __name__ == "__main__":

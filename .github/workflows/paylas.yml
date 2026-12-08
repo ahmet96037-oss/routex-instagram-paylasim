@@ -2,10 +2,8 @@ name: Instagram paylaşımı
 
 on:
   schedule:
-    - cron: "0 7 * * *"   # 10:00 Türkiye saati
-    - cron: "0 16 * * *"  # 19:00 Türkiye saati
-    - cron: "0 10 * * *"  # 13:00 Türkiye saati: hikaye
-    - cron: "30 10 * * *" # 13:30 Türkiye saati: Reels (reels.json)
+    # Her 15 dk: paylas.py saati gelmiş dilimi paylaşır (post 10:00 ve 19:00, hikaye 13:00, Reels 13:30)
+    - cron: "4,19,34,49 * * * *"
   workflow_dispatch:
     inputs:
       kuru:
@@ -36,11 +34,11 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           KURU: ${{ github.event.inputs.kuru || '0' }}
           HEDEF: ${{ github.event.inputs.hedef }}
-          TUR: ${{ github.event.schedule == '0 10 * * *' && 'hikaye' || github.event.schedule == '30 10 * * *' && 'reels' || github.event.inputs.tur || 'post' }}
+          TUR: ${{ github.event_name == 'schedule' && 'otomatik' || github.event.inputs.tur || 'post' }}
         run: python3 paylas.py
       - name: Kuyruğu güncelle
         run: |
           git config user.name "routex-bot"
           git config user.email "routex-bot@users.noreply.github.com"
-          git add kuyruk.json hikaye.json reels.json
+          git add kuyruk.json hikaye.json reels.json durum.json
           git diff --cached --quiet || (git commit -m "Paylaşıldı: $(date -u +%F' '%H:%M)" && git push)
