@@ -106,11 +106,12 @@ def tek():
 
 
 # Saatli paylaşım: GitHub zamanlayıcısı saatlerce gecikebildiği için iş her 15 dk çalışır;
-# saati gelmiş ve o gün henüz yapılmamış dilimi paylaşır. Saatinden PENCERE dk fazla geçmiş dilim o gün atlanır.
+# saati gelmiş ve o gün henüz yapılmamış dilimi paylaşır. Gecikse bile gün bitene kadar (TR 23:59) paylaşır;
+# GitHub bazen günde yalnız 2 kez çalıştığı için dar pencere paylaşımları kaçırıyordu.
 # (tür, saat, dakika, kaç günde bir). Reels iki günde bir: 8 Aralık 2026 ve ondan çift gün sonra.
 DILIMLER = [("hikaye", 13, 0, 1), ("reels", 13, 30, 2), ("post", 19, 0, 1)]
 BASLANGIC = "2026-12-08"
-PENCERE = 180
+PENCERE = 24 * 60  # pratikte: o gün içinde ne zaman çalışırsa
 DURUM = "durum.json"
 
 
