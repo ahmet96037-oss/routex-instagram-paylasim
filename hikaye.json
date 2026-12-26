@@ -72,7 +72,9 @@
  {
   "sira": 11,
   "id": "S-01",
-  "gorsel": "gorseller/S-01.jpg"
+  "gorsel": "gorseller/S-01.jpg",
+  "paylasildi": "2026-12-26T10:22:56+00:00",
+  "medya_id": "17958879555346899"
  },
  {
   "sira": 12,
